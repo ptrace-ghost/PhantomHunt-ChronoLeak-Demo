@@ -35,7 +35,7 @@ Contact the vendor directly with your desired plan (Solo / Agency):
 ### ⚡ Quick Start (30 Seconds)
 
 ```bash
-git clone https://github.com
+git clone https://github.com/ptrace-ghost/PhantomHunt-ChronoLeak-Demo.git
 cd PhantomHunt-ChronoLeak-Demo
 pip install -r requirements.txt
 
