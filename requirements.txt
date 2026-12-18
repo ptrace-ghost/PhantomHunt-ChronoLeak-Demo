@@ -1,0 +1,6 @@
+httpx
+curl_cffi
+rich
+scipy
+numpy
+beautifulsoup4
