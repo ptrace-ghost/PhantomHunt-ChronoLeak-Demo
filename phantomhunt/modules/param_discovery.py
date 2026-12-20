@@ -7,7 +7,8 @@ changes the status code or response length noticeably when found.
 """
 import sys
 
-sys.path.insert(0, '/home/sathayeikh/ARSENAL_FREE/phantomhunt')
+import os
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)) if __file__.endswith('conductor.py') else os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 from core.stealth_engine import StealthEngine
 
 COMMON_PARAMS = [

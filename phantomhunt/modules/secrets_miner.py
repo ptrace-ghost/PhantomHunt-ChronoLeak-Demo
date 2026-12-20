@@ -9,7 +9,8 @@ import re
 import sys
 from urllib.parse import urlsplit
 
-sys.path.insert(0, '/home/sathayeikh/ARSENAL_FREE/phantomhunt')
+import os
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)) if __file__.endswith('conductor.py') else os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 from core.stealth_engine import StealthEngine
 
 SCRIPT_SRC_RE = re.compile(r'<script[^>]+src=["\']([^"\']+)["\']', re.IGNORECASE)

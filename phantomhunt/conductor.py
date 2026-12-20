@@ -21,7 +21,8 @@ import asyncio
 import shutil
 import sys
 
-sys.path.insert(0, '/home/sathayeikh/ARSENAL_FREE/phantomhunt')
+import os
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)) if __file__.endswith('conductor.py') else os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 
 from rich.console import Console
 from rich.prompt import Confirm, Prompt
