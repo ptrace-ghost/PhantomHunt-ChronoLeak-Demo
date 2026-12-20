@@ -120,6 +120,7 @@ async def main_async():
     console.print(Columns([BANNER, NOTICE]))
     all_findings = {}
 
+    if not any([args.template, args.price_scan, args.coupon_scan, args.ssrf_scan, args.jwt, args.bypass_scan, args.open_redirect]):
         console.print("\n[bold magenta]--- Smart Wizard ---[/bold magenta]")
         if not args.target:
             args.target = Prompt.ask("[bold cyan]Target (URL / domain)[/bold cyan]")
@@ -290,6 +291,7 @@ async def main_async():
         finally:
             await engine.close()
 
+    if args.open_redirect:
         check_pro_lock("Open Redirect")
         token = args.token_a or Prompt.ask("[bold cyan]Token[/bold cyan]", password=True)
         engine = StealthEngine(stealth_mode=stealth)

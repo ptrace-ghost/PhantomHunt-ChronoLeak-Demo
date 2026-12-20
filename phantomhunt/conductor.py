@@ -123,6 +123,19 @@ async def main_async() -> None:
                          help="List of subdomains to scan for takeover (can use with --takeover)")
     args = parser.parse_args()
 
+    # PRO locks (Free Demo)
+    for _feat, _active in [
+        ("IDOR Automator", bool(args.idor_template)),
+        ("SSRF Scanner", bool(args.ssrf_url)),
+        ("Mass Assignment", bool(args.mass_url)),
+        ("Cache Deception", bool(args.cache_url)),
+        ("Subdomain Takeover", bool(args.takeover)),
+        ("OOB Integration", bool(args.oob or args.oob_auto)),
+        ("Custom Subdomains", bool(args.subdomains)),
+    ]:
+        if _active:
+            check_pro_lock(_feat)
+
     console.print(f"[bold cyan]{BANNER}[/bold cyan]")
     console.print("[bold red]LEGAL WARNING: Only use on authorized targets.[/bold red]")
     if not Confirm.ask("Do you have authorization to test this target?"):
@@ -177,117 +190,37 @@ async def main_async() -> None:
 
     async def run_bounded(name: str, coro) -> None:
         async with sem:
-            result = await coro
+            try:
+                result = await coro
+            except Exception as exc:
+                all_findings[name] = {"error": f"{type(exc).__name__}: {exc}", "is_vulnerable": False}
+                console.print(f"  [red]error:[/red] {name} -> {type(exc).__name__}: {exc}")
+                return
             all_findings[name] = result
             vuln = result.get("is_vulnerable", result.get("is_idor", "n/a"))
             console.print(f"  [green]done:[/green] {name} -> vulnerable={vuln}")
 
     tasks = []
 
-    if args.idor_template and args.token_a and args.token_b:
-        eng = StealthEngine(stealth_mode=True, target=args.idor_template)
-
-        async def _idor():
+    def _spawn(name, fn):
+        eng = StealthEngine(stealth_mode=True, target=target)
+        async def _runner(_eng=eng):
             try:
-                return await IDORAutomator(eng).scan(
-                    args.idor_template, args.id_a, args.id_b, args.token_a, args.token_b
-                )
+                return await fn(_eng)
             finally:
-                await eng.close()
-
-        tasks.append(run_bounded("IDOR", _idor()))
-
-    if args.ssrf_url:
-        eng = StealthEngine(stealth_mode=True, target=args.ssrf_url)
-
-        async def _ssrf():
-            try:
-                return await SSRFScanner(eng).scan(args.ssrf_url, args.ssrf_param, args.token_a)
-            finally:
-                await eng.close()
-
-        tasks.append(run_bounded("SSRF", _ssrf()))
-
-    if args.mass_url:
-        eng = StealthEngine(stealth_mode=True, target=args.mass_url)
-
-        async def _mass():
-            try:
-                return await MassAssignmentAgent(eng).scan(args.mass_url, {"name": "test"}, args.token_a)
-            finally:
-                await eng.close()
-
-        tasks.append(run_bounded("MassAssignment", _mass()))
-
-    if args.cache_url and args.token_a:
-        eng = StealthEngine(stealth_mode=True, target=args.cache_url)
-
-        async def _cache():
-            try:
-                return await CacheDeceptionAgent(eng).scan(args.cache_url, args.token_a)
-            finally:
-                await eng.close()
-
-        tasks.append(run_bounded("CacheDeception", _cache()))
+                await _eng.close()
+        tasks.append(run_bounded(name, _runner()))
 
     if args.js_scan:
-        eng = StealthEngine(stealth_mode=True, target=target)
-
-        async def _secrets():
-            try:
-                return await SecretsMiner(eng).scan(target)
-            finally:
-                await eng.close()
-
-        tasks.append(run_bounded("SecretsMining", _secrets()))
+        _spawn("SecretsMining", lambda e: SecretsMiner(e).scan(target))
 
     if args.param_discover:
-        eng = StealthEngine(stealth_mode=True, target=target)
-
-        async def _params():
-            try:
-                return await ParamDiscovery(eng).scan(target)
-            finally:
-                await eng.close()
-
-        tasks.append(run_bounded("ParamDiscovery", _params()))
+        _spawn("ParamDiscovery", lambda e: ParamDiscovery(e).scan(target))
 
     if tasks:
         await asyncio.gather(*tasks)
     else:
-        console.print("  No active module flags given "
-                       "(--idor-template / --ssrf-url / --mass-url / --cache-url / "
-                       "--js-scan / --param-discover --takeover --oob-auto) - skipped.")
-
-    # ---- OOB Integration ----
-    if args.oob or args.oob_auto:
-        check_pro_lock("OOB Integration")
-
-    # ---- Subdomain Takeover Detection ----
-    if args.takeover:
-        check_pro_lock("Subdomain Takeover")
-        eng = StealthEngine(stealth_mode=True, target=target)
-
-        async def _takeover():
-            try:
-                if args.subdomains:
-                    subs = args.subdomains
-                elif args.domain and all_findings.get("subdomains", {}).get("value"):
-                    subs = all_findings["subdomains"]["value"]
-                elif args.domain:
-                    subs = await crtsh_subdomains(args.domain)
-                else:
-                    subs = []
-                return await TakeoverDetector(eng).scan(subs, args.domain or "")
-            finally:
-                await eng.close()
-
-        takeover_result = await _takeover()
-        all_findings["Takeover"] = takeover_result
-        vuln_count = len(takeover_result.get("takes_over", []))
-        console.print(f"  [green]done:[/green] Takeover -> vulnerable={takeover_result.get('is_vulnerable')}")
-        if vuln_count > 0:
-            console.print(f"  [red]Found {vuln_count} potential takeover(s)[/red]")
+        console.print("  No active Free Demo module flags given (--js-scan / --param-discover) - skipped.")
 
     # ---- Phase 3: report ----
     reporter = Reporter(target)
