@@ -70,6 +70,7 @@ async def main_async():
 
     id_a = args.id_a
     id_b = args.id_b
+    args.samples = min(args.samples, 5)
 
     url_a = target_template.replace("{id}", id_a)
     url_b = target_template.replace("{id}", id_b)

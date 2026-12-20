@@ -73,7 +73,7 @@ def _resolve_url(base_url: str, src: str) -> str:
 class SecretsMiner:
     """Scans a page's own JS files for leaked keys/secrets."""
 
-    def __init__(self, engine: StealthEngine, max_scripts: int = 10):
+    def __init__(self, engine: StealthEngine, max_scripts: int = 2):
         self.engine = engine
         self.max_scripts = max_scripts
 

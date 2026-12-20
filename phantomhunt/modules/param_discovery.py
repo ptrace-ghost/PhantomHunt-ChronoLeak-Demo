@@ -40,7 +40,7 @@ class ParamDiscovery:
                 "is_vulnerable": False,
             }
 
-        for param in COMMON_PARAMS:
+        for param in COMMON_PARAMS[:5]:
             sep = "&" if "?" in url else "?"
             test_url = f"{url}{sep}{param}=1"
             resp = await self.engine.get(test_url, jitter=False)
@@ -63,7 +63,7 @@ class ParamDiscovery:
                 })
 
         return {
-            "params_tested": len(COMMON_PARAMS),
+            "params_tested": min(5, len(COMMON_PARAMS)),
             "baseline_status": baseline_status,
             "hits": hits,
             "is_vulnerable": bool(hits),
